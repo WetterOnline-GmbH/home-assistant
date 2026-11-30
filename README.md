@@ -1,22 +1,26 @@
 # weather & radar home — Home Assistant integration
 
-[Deutsch](README.de.md) · English
+English · [Deutsch](#deutsch)
 
 Connect your weather & radar home (4th generation or later) to Home Assistant over your local network.
 The 4th-generation model is called WOH4. Earlier generations are not compatible.
 Read the station's temperature, humidity and brightness sensors, control its display,
 and open a Home Assistant dashboard or camera on the station.
 
-## Before you start
+## Compatibility
 
-- Update the station app and enable **Home Assistant** in the station's developer settings.
-- Use **Home Assistant 2026.3 or later** for station controls. The camera action was tested with **2026.11.1**; use that version or later, and a station app that supports the camera dialog and, if needed, its optional button.
-- Check the [release notes](https://github.com/WetterOnline-GmbH/home-assistant/releases) for the integration version that matches your station app.
+| Feature / Funktion | Home Assistant |
+| --- | --- |
+| Station controls / Stationssteuerung | ≥ 2026.3 |
+| Camera / Kamera | ≥ 2026.11.1 recommended / empfohlen |
+| Installation | Marketplace from / ab 2026.11, [HACS][hacs] on older versions / bei älteren Versionen |
+
+Update the station app and enable **Home Assistant** in the station's developer settings. Camera playback and the optional button require a station app that supports them. See the [release notes][releases] for the integration version that matches your station app.
 
 ## Install and pair
 
-1. In Home Assistant 2026.11 or later, open **Settings → Marketplace → Add from link**. On older versions, use [HACS → Custom repositories](https://www.hacs.xyz/docs/faq/custom_repositories/).
-2. Add `https://github.com/WetterOnline-GmbH/home-assistant` as an **Integration**. Install the matching release; if it is not shown as the default, use **Install another version** in Marketplace or the HACS version picker. To also receive beta updates, [enable pre-releases for the repository in Marketplace](https://www.home-assistant.io/integrations/marketplace/#keeping-installations-up-to-date). Restart Home Assistant when prompted after installing or updating.
+1. Open **Settings → Marketplace → Add from link** or [**HACS → Custom repositories**][hacs] on older versions.
+2. Add the [repository URL][repo] as an **Integration**. Install the matching release; if it is not shown as the default, use **Install another version** in Marketplace or the HACS version picker. To also receive beta updates, [enable pre-releases for the repository in Marketplace][prereleases]. Restart Home Assistant when prompted after installing or updating.
 3. Go to **Settings → Devices & services** and select the discovered station. If it does not appear, choose **Add integration → wetteronline home** and enter its reachable network address. If you need to pair again after updating, choose **Reconfigure** on the existing entry to keep your entities and automations.
 4. Compare the code in Home Assistant with the code on the station. **Only if they match, confirm on the station first, then in Home Assistant.** Cancel if they differ.
 
@@ -33,4 +37,21 @@ and open a Home Assistant dashboard or camera on the station.
 - **If discovery or playback fails:** Check that the station and Home Assistant can reach each other. Use manual setup if discovery fails. For video, verify the camera works in Home Assistant and that the station can reach the configured Home Assistant URL. After updating the station, reload the integration to detect new capabilities.
 - **To disconnect or pair again:** Choose **Disconnect** in the station's Home Assistant settings to revoke access, even if the old Home Assistant instance is offline. To reconnect, follow the reauthentication prompt if available, or choose **Reconfigure** on the existing Home Assistant entry. To uninstall, disconnect the station, remove its entry under **Settings → Devices & services**, then uninstall the repository from Marketplace or HACS.
 
-Licensed under the [Apache License 2.0](LICENSE).
+## Deutsch
+
+Die Integration unterstützt **wetteronline home ab der 4. Generation**. Das Modell der 4. Generation heißt **wetteronline home 4 (WOH4)**. Ältere Geräte sind nicht kompatibel. Die Tabelle [Kompatibilität](#compatibility) nennt die Home-Assistant-Versionen; die [Release-Hinweise][releases] helfen bei der Auswahl der passenden Integration zur Stations-App.
+
+1. Aktualisiere die Stations-App und aktiviere **Home Assistant** in den Entwicklereinstellungen der Station.
+2. Füge das [GitHub-Repository][repo] als **Integration** hinzu: über **Einstellungen → Marketplace → Über Link hinzufügen** oder bei älteren Versionen über [**HACS → Benutzerdefinierte Repositories**][hacs]. Wähle bei Bedarf **Andere Version installieren**; für [Beta-Updates][prereleases] aktiviere Vorabversionen. Starte Home Assistant neu, wenn du dazu aufgefordert wirst.
+3. Wähle unter **Einstellungen → Geräte & Dienste** die erkannte Station. Falls sie fehlt, füge **wetteronline home** manuell über ihre Netzwerkadresse hinzu. **Vergleiche den Kopplungscode auf beiden Geräten und bestätige nur bei Übereinstimmung zuerst am Display, dann in Home Assistant.** Wenn du nach einem Update neu koppeln musst, wähle **Neu konfigurieren** am bestehenden Eintrag, damit Entitäten und Automationen erhalten bleiben.
+
+**Ausprobieren:** Wähle auf der Geräteseite unter **Dashboard** ein Dashboard oder einen verfügbaren Tab. Für ein Kamerabild nutze in einer Automation **Kamera anzeigen (Station auswählen)** und wähle Station und Kamera. Auf einer kompatiblen Stations-App kannst du zusätzlich **Button-Skript** und **Button-Beschriftung** angeben, z. B. für ein Lichtskript. Jede Person am Display kann das ausgewählte Skript einmal pro geöffnetem Dialog starten.
+
+**Sicherheit:** Die Verbindung zur Station ist per Kopplung und HTTPS geschützt. **Leite Port `8080` nicht ins Internet weiter.** Trage für Dashboard und Kamera unter **Einstellungen → System → Netzwerk** eine von der Station erreichbare **HTTPS-Adresse** für Home Assistant ein; diese Verbindungen sind von der Geräte-Kopplung getrennt. Teile keine Kopplungsdaten oder Stream-Links. Mit **Trennen** in den Home-Assistant-Einstellungen der Station widerrufst du den Zugriff. Zum Deinstallieren entferne danach den Geräteeintrag und deinstalliere das Repository im Marketplace oder in HACS.
+
+License / Lizenz: [Apache License 2.0](LICENSE).
+
+[repo]: https://github.com/WetterOnline-GmbH/home-assistant
+[releases]: https://github.com/WetterOnline-GmbH/home-assistant/releases
+[hacs]: https://www.hacs.xyz/docs/faq/custom_repositories/
+[prereleases]: https://www.home-assistant.io/integrations/marketplace/#keeping-installations-up-to-date
