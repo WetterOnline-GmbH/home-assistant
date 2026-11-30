@@ -15,7 +15,7 @@ and open a Home Assistant dashboard or camera on the station.
 | Camera / Kamera | ≥ 2026.11.1 recommended / empfohlen |
 | Installation | Marketplace from / ab 2026.11, [HACS][hacs] on older versions / bei älteren Versionen |
 
-Update the station app and enable **Home Assistant** in the station's developer settings. Camera playback and the optional button require a station app that supports them. See the [release notes][releases] for the integration version that matches your station app.
+See the [release notes][releases] for the integration version that matches your station app. Camera playback and the optional button require a station app that supports them.
 
 ## Install and pair
 
@@ -41,9 +41,8 @@ Update the station app and enable **Home Assistant** in the station's developer 
 
 Die Integration unterstützt **wetteronline home ab der 4. Generation**. Das Modell der 4. Generation heißt **wetteronline home 4 (WOH4)**. Ältere Geräte sind nicht kompatibel. Die Tabelle [Kompatibilität](#compatibility) nennt die Home-Assistant-Versionen; die [Release-Hinweise][releases] helfen bei der Auswahl der passenden Integration zur Stations-App.
 
-1. Aktualisiere die Stations-App und aktiviere **Home Assistant** in den Entwicklereinstellungen der Station.
-2. Füge das [GitHub-Repository][repo] als **Integration** hinzu: über **Einstellungen → Marketplace → Über Link hinzufügen** oder bei älteren Versionen über [**HACS → Benutzerdefinierte Repositories**][hacs]. Wähle bei Bedarf **Andere Version installieren**; für [Beta-Updates][prereleases] aktiviere Vorabversionen. Starte Home Assistant neu, wenn du dazu aufgefordert wirst.
-3. Wähle unter **Einstellungen → Geräte & Dienste** die erkannte Station. Falls sie fehlt, füge **wetteronline home** manuell über ihre Netzwerkadresse hinzu. **Vergleiche den Kopplungscode auf beiden Geräten und bestätige nur bei Übereinstimmung zuerst am Display, dann in Home Assistant.** Wenn du nach einem Update neu koppeln musst, wähle **Neu konfigurieren** am bestehenden Eintrag, damit Entitäten und Automationen erhalten bleiben.
+1. Füge das [GitHub-Repository][repo] als **Integration** hinzu: über **Einstellungen → Marketplace → Über Link hinzufügen** oder bei älteren Versionen über [**HACS → Benutzerdefinierte Repositories**][hacs]. Wähle bei Bedarf **Andere Version installieren**; für [Beta-Updates][prereleases] aktiviere Vorabversionen. Starte Home Assistant neu, wenn du dazu aufgefordert wirst.
+2. Wähle unter **Einstellungen → Geräte & Dienste** die erkannte Station. Falls sie fehlt, füge **wetteronline home** manuell über ihre Netzwerkadresse hinzu. **Vergleiche den Kopplungscode auf beiden Geräten und bestätige nur bei Übereinstimmung zuerst am Display, dann in Home Assistant.** Wenn du nach einem Update neu koppeln musst, wähle **Neu konfigurieren** am bestehenden Eintrag, damit Entitäten und Automationen erhalten bleiben.
 
 **Ausprobieren:** Wähle auf der Geräteseite unter **Dashboard** ein Dashboard oder einen verfügbaren Tab. Für ein Kamerabild nutze in einer Automation **Kamera anzeigen (Station auswählen)** und wähle Station und Kamera. Auf einer kompatiblen Stations-App kannst du zusätzlich **Button-Skript** und **Button-Beschriftung** angeben, z. B. für ein Lichtskript. Jede Person am Display kann das ausgewählte Skript einmal pro geöffnetem Dialog starten.
 
