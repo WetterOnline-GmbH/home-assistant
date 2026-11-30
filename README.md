@@ -1,59 +1,41 @@
 # weather & radar home — Home Assistant integration
 
-Connect weather & radar home (wetteronline home) stations locally to Home Assistant.
-This guide covers API v2. See [GitHub Releases](https://github.com/WetterOnline-GmbH/home-assistant/releases)
-for available stable and pre-release versions.
+English · [Deutsch](#deutsch)
 
-## Features
+Connect your weather & radar home (4th generation or later) to Home Assistant over your local network.
+The 4th-generation model is called WOH4. Earlier generations are not compatible.
+Read the station's temperature, humidity and brightness sensors, control its display,
+and open a Home Assistant dashboard or camera on the station. You can connect multiple stations.
 
-- Automatic detection of compatible stations via Zeroconf (`_woh4._tcp.local.`)
-- Turn the screen on and off and display the current screen status
-- Control display brightness and the device's automatic brightness setting
-- Provide temperature, humidity, and ambient brightness as sensors
-- Select a Home Assistant dashboard for each station and send it to the station
-- Show a camera stream in the station's native video dialog from an automation, preferring WebRTC with an HLS fallback
-- Support for multiple stations within a single Home Assistant installation
+## Compatibility
 
-## Requirements
+| Feature / Funktion | Home Assistant |
+| --- | --- |
+| Station controls / Stationssteuerung | ≥ 2026.3 |
+| Camera / Kamera | ≥ 2026.11.1 recommended / empfohlen |
+| Installation | Marketplace from / ab 2026.11, [HACS][hacs] on older versions / bei älteren Versionen |
 
-- Home Assistant 2026.3 or newer for station controls. Use 2026.11.1 or newer for the camera action;
-  earlier versions have not been tested with it.
-- A station app that supports API v2, with the Home Assistant feature enabled in the station's developer settings.
+See the [release notes][releases] for the integration version that matches your station app. Camera playback and the optional button require a station app that supports them.
 
-The station API requires pairing and HTTPS with certificate pinning. Never forward port `8080` to the Internet.
-After updating both the station app and the integration from API v1, use **Reconfigure** on the existing
-entry to pair it without removing its entities or automations.
+## Install and pair
 
-## Installation
+1. Open **Settings → Marketplace → Add from link** or [**HACS → Custom repositories**][hacs] on older versions.
+2. Add the [repository URL][repo] as an **Integration**. Install the matching release; if it is not shown as the default, use **Install another version** in Marketplace or the HACS version picker. To also receive beta updates, [enable pre-releases for the repository in Marketplace][prereleases]. Restart Home Assistant when prompted after installing or updating.
+3. Go to **Settings → Devices & services** and select the discovered station. If it does not appear, choose **Add integration → wetteronline home** and enter its reachable network address. If you need to pair again after updating, choose **Reconfigure** on the existing entry to keep your entities and automations.
+4. Compare the code in Home Assistant with the code on the station. **Only if they match, confirm on the station first, then in Home Assistant.** Cancel if they differ.
 
-1. On Home Assistant 2026.11 or newer, open **Settings → Marketplace → Add from link**. Connect GitHub if prompted.
-   On older versions, use [HACS → Custom repositories](https://www.hacs.xyz/docs/faq/custom_repositories/).
-2. Add `https://github.com/WetterOnline-GmbH/home-assistant` as an **Integration** and install it.
-   To install a beta in the Marketplace, [enable pre-releases](https://www.home-assistant.io/integrations/marketplace/#keeping-installations-up-to-date) for the repository.
-3. Restart Home Assistant. Under **Settings → Devices & services**, select the discovered **wetteronline home**
-   station. If it is not discovered, select **Add integration → wetteronline home** and enter its address.
-4. Compare the pairing code in Home Assistant with the one on the station. If they match, confirm on the
-   station first, then continue in Home Assistant.
+## Try it
 
-After setup, the dashboard can be customized via the `Dashboard` select entity in the configuration section of the respective device.
-Choose **No dashboard** there to hide the dashboard button on the station; select a dashboard again to show it.
+- **Dashboard:** On the station's device page in Home Assistant, choose a dashboard in **Dashboard**. If the installed version lists tabs, you can select one directly. **No dashboard** hides the button on the station.
+- **Camera:** In an automation or under **Tools → Actions**, use **wetteronline home: Show camera (select station)** and choose a station and a `camera.*` entity. The default display time is 30 seconds. On compatible stations, playback uses WebRTC or HLS, with an MJPEG snapshot fallback for cameras without either stream type. Camera capabilities vary by integration.
+- **Optional camera button:** Choose an existing **Button script** and enter a **Button label**, for example *Turn on entry light*. Leave both fields empty to show only video. Anyone at the station can start that script once while the dialog is open. If the script unlocks a door, it can do so directly; add any confirmation you want to the script itself.
+- **Brightness:** Setting **Display brightness**, including in an automation, saves a manual setting and turns off automatic adjustment. Turn on **Automatically adjust screen brightness** to use the light sensor again. Setting brightness to 0% does not turn the display off.
 
-## Camera dialog
+## Camera details
 
-Use **wetteronline home: Show camera (select station)** in an automation or under **Developer Tools → Actions**.
-Select the station and a camera entity; no stream URL or camera credentials are required.
-In the automation editor, **By target → device** also offers **Show camera**.
-It targets the station's screen switch and can target several stations; the original
-`wohome.open_camera` action and its `device_id` field remain supported.
-The screen switch must be enabled and visible for device or area target expansion.
-Stations without camera support reject the action when it runs.
-The station wakes up, displays the video without audio, and closes it after 30 seconds by default.
-An incoming camera replaces the current video; repeated requests reset the display duration.
-Closing the dialog returns to the previous screen and restores standby if the display was initially off.
-The station starts connecting as soon as the command arrives and shows a loading screen until a video
-frame has actually been rendered. No permanent camera preloading or extra snapshot requests are enabled.
-The station releases its player when closed or backgrounded. A provider may retain a not-yet-connected
-server peer until its ICE timeout; the action does not delete shared streams or interrupt other viewers.
+Use **Show camera** to show the same camera on several stations. Select the stations or an area as targets. If a station is missing from the target list, check that its **Screen** switch is enabled and visible in Home Assistant. The screen can be off.
+
+For a single station, use **Show camera (select station)** (`wohome.open_camera`):
 
 ```yaml
 action: wohome.open_camera
@@ -63,43 +45,48 @@ data:
   duration: 30
 ```
 
-This requires a station app with the camera dialog API. With WebRTC-capable station apps,
-the action prefers Home Assistant's WebRTC camera support, including native camera integrations
-and providers such as go2rtc. HLS is requested only if WebRTC is unavailable or fails to connect.
-Older station apps continue to use HLS. WebRTC-only cameras work if negotiation and media connectivity succeed;
-they cannot fall back to HLS unless the camera also supports it.
+The station wakes up, plays video without audio, and returns to standby when the dialog closes if the display was initially off. A new request replaces the current video and resets the timer. The station only starts playback on request and releases its player when the dialog closes or goes into the background. The action does not stop other viewers' streams.
 
-WebRTC signaling uses a signed, expiring Home Assistant URL scoped to the selected camera.
-The station receives no general Home Assistant credentials. Treat this URL as a secret.
-HLS playback, including the fallback, uses a Home Assistant stream token that is not tied to
-the signed URL's expiry. The device API now transfers these URLs over HTTPS, but the subsequent
-video and dashboard requests still use the configured Home Assistant URL. If that URL is HTTP,
-anyone who can observe that network traffic may obtain the stream token or dashboard login.
-Use HTTPS for Home Assistant if the home network is not trusted.
-WebRTC additionally requires reachable ICE candidates: a working dashboard or signaling connection alone
-does not prove that video packets can reach the station. Separate networks may require configured
-go2rtc candidates, firewall rules, or a TURN server. The native player uses ICE servers supplied by HA.
-It does not bypass certificate validation or promise support for every camera codec.
-Configure Home Assistant's local URL under **Settings → System → Network** so the station can
-reach it, including any HLS playlists and segments. The existing dashboard login does not authenticate
-the native player; the action resolves a Home Assistant stream URL for each request instead.
-Stream URLs must not be stored in automations or logs.
+WebRTC is preferred; HLS is the fallback if WebRTC is unavailable or fails and the camera supports HLS. MJPEG uses updated snapshots for cameras without either stream type. A working dashboard or WebRTC signaling connection does not guarantee that WebRTC media can reach the station. For WebRTC across networks, check ICE connectivity, firewall rules and the camera provider's network settings.
 
-## Display brightness
+## Security and troubleshooting
 
-These features require a WO Home app version that advertises brightness control.
-Older devices continue to expose the existing screen switch and sensors.
-Reload the integration after updating the device so its new capabilities are detected.
+- **Keep the device API local.** Home Assistant controls the station over paired HTTPS and verifies the stored certificate fingerprint. Do not forward the station's port `8080` to the Internet.
+- **Use HTTPS for the Home Assistant URL, too.** For dashboards and cameras, set an address the station can reach under **Settings → System → Network**. The protected station connection does not encrypt separate dashboard or stream requests. Plain HTTP can expose stream tokens or dashboard login data to anyone able to observe the traffic.
+- **Keep pairing credentials and stream URLs private.** Do not put them in automations or logs. Home Assistant supplies the playback URL; the camera player does not use the dashboard login. WebRTC signaling uses an expiring URL scoped to one camera. An HLS stream token does not share that expiry.
+- **If discovery or playback fails:** Check that the station and Home Assistant can reach each other. Use manual setup if discovery fails. For video, verify the camera works in Home Assistant and that the station can reach the configured Home Assistant URL. After updating the station, reload the integration to detect new capabilities.
+- **To disconnect or pair again:** Choose **Disconnect** in the station's Home Assistant settings to revoke access, even if the old Home Assistant instance is offline. To reconnect, follow the reauthentication prompt if available, or choose **Reconfigure** on the existing Home Assistant entry. To uninstall, disconnect the station, remove its entry under **Settings → Devices & services**, then uninstall the repository from Marketplace or HACS.
 
-The **Display brightness** slider sets a persistent manual brightness (0–100%) and disables
-automatic brightness, including when an automation changes it. 0% corresponds to the minimum
-device value of 1. Use **Automatically adjust screen brightness** to enable the light sensor again.
+## Deutsch
 
-## Development
+Die Integration unterstützt **wetteronline home ab der 4. Generation**. Das Modell der 4. Generation heißt **wetteronline home 4 (WOH4)**. Ältere Geräte sind nicht kompatibel. Die Tabelle [Kompatibilität](#compatibility) nennt die Home-Assistant-Versionen; die [Release-Hinweise][releases] helfen bei der Auswahl der passenden Integration zur Stations-App.
 
-The integration communicates via the local WOHome API v2 over HTTPS on port `8080`. Before installation, you can verify the syntax and Home Assistant configuration as follows, for example:
+1. Füge das [GitHub-Repository][repo] als **Integration** hinzu: über **Einstellungen → Marketplace → Über Link hinzufügen** oder bei älteren Versionen über [**HACS → Benutzerdefinierte Repositories**][hacs]. Wähle bei Bedarf **Andere Version installieren**; für [Beta-Updates][prereleases] aktiviere Vorabversionen. Starte Home Assistant neu, wenn du dazu aufgefordert wirst.
+2. Wähle unter **Einstellungen → Geräte & Dienste** die erkannte Station. Falls sie fehlt, füge **wetteronline home** manuell über ihre Netzwerkadresse hinzu. **Vergleiche den Kopplungscode auf beiden Geräten und bestätige nur bei Übereinstimmung zuerst am Display, dann in Home Assistant.** Wenn du nach einem Update neu koppeln musst, wähle **Neu konfigurieren** am bestehenden Eintrag, damit Entitäten und Automationen erhalten bleiben.
+
+**Ausprobieren:** Wähle auf der Geräteseite unter **Dashboard** ein Dashboard oder einen verfügbaren Tab. Für ein Kamerabild nutze in einer Automation **Kamera anzeigen (Station auswählen)** und wähle Station und Kamera. Auf einer kompatiblen Stations-App kannst du zusätzlich **Button-Skript** und **Button-Beschriftung** angeben, z. B. für ein Lichtskript. Jede Person am Display kann das ausgewählte Skript einmal pro geöffnetem Dialog starten.
+
+**Gut zu wissen:** Manuelle Displayhelligkeit schaltet die automatische Anpassung aus. Für mehrere Stationen nutze **Kamera anzeigen**. Fehlt dabei eine Station in der Zielauswahl, prüfe, ob ihr Schalter **Bildschirm** in Home Assistant aktiviert und sichtbar ist. Das [Kamera-Beispiel](#camera-details) steht oben.
+
+**Sicherheit:** Die Verbindung zur Station ist per Kopplung und HTTPS geschützt. **Leite Port `8080` nicht ins Internet weiter.** Trage für Dashboard und Kamera unter **Einstellungen → System → Netzwerk** eine von der Station erreichbare **HTTPS-Adresse** für Home Assistant ein; diese Verbindungen sind von der Geräte-Kopplung getrennt. Teile keine Kopplungsdaten oder Stream-Links. Mit **Trennen** in den Home-Assistant-Einstellungen der Station widerrufst du den Zugriff. Zum Deinstallieren entferne danach den Geräteeintrag und deinstalliere das Repository im Marketplace oder in HACS.
+
+## Development checks / Prüfungen
+
+Check Python syntax in the repository / Python-Syntax im Repository prüfen:
 
 ```shell
 python3 -m compileall -q custom_components/wohome
+```
+
+Check the configuration from a Home Assistant terminal with the `ha` CLI / Konfiguration im Home-Assistant-Terminal mit `ha`-CLI prüfen:
+
+```shell
 ha core check
 ```
+
+License / Lizenz: [Apache License 2.0](LICENSE).
+
+[repo]: https://github.com/WetterOnline-GmbH/home-assistant
+[releases]: https://github.com/WetterOnline-GmbH/home-assistant/releases
+[hacs]: https://www.hacs.xyz/docs/faq/custom_repositories/
+[prereleases]: https://www.home-assistant.io/integrations/marketplace/#keeping-installations-up-to-date
