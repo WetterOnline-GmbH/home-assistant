@@ -33,7 +33,9 @@ See the [release notes][releases] for the integration version that matches your 
 
 ## Camera details
 
-**Show camera** can also target the display switch of one or more stations. The switch must be enabled and visible when selecting a device or area. **Show camera (select station)** (`wohome.open_camera`) remains available:
+Use **Show camera** to show the same camera on several stations. Select the stations or an area as targets. If a station is missing from the target list, check that its **Screen** switch is enabled and visible in Home Assistant. The screen can be off.
+
+For a single station, use **Show camera (select station)** (`wohome.open_camera`):
 
 ```yaml
 action: wohome.open_camera
@@ -64,7 +66,7 @@ Die Integration unterstützt **wetteronline home ab der 4. Generation**. Das Mod
 
 **Ausprobieren:** Wähle auf der Geräteseite unter **Dashboard** ein Dashboard oder einen verfügbaren Tab. Für ein Kamerabild nutze in einer Automation **Kamera anzeigen (Station auswählen)** und wähle Station und Kamera. Auf einer kompatiblen Stations-App kannst du zusätzlich **Button-Skript** und **Button-Beschriftung** angeben, z. B. für ein Lichtskript. Jede Person am Display kann das ausgewählte Skript einmal pro geöffnetem Dialog starten.
 
-**Gut zu wissen:** Manuelle Displayhelligkeit schaltet die automatische Anpassung aus. Mit **Kamera anzeigen** kannst du auch mehrere Stationen über ihre sichtbaren Display-Schalter ansprechen. Das [Kamera-Beispiel](#camera-details) steht oben.
+**Gut zu wissen:** Manuelle Displayhelligkeit schaltet die automatische Anpassung aus. Für mehrere Stationen nutze **Kamera anzeigen**. Fehlt dabei eine Station in der Zielauswahl, prüfe, ob ihr Schalter **Bildschirm** in Home Assistant aktiviert und sichtbar ist. Das [Kamera-Beispiel](#camera-details) steht oben.
 
 **Sicherheit:** Die Verbindung zur Station ist per Kopplung und HTTPS geschützt. **Leite Port `8080` nicht ins Internet weiter.** Trage für Dashboard und Kamera unter **Einstellungen → System → Netzwerk** eine von der Station erreichbare **HTTPS-Adresse** für Home Assistant ein; diese Verbindungen sind von der Geräte-Kopplung getrennt. Teile keine Kopplungsdaten oder Stream-Links. Mit **Trennen** in den Home-Assistant-Einstellungen der Station widerrufst du den Zugriff. Zum Deinstallieren entferne danach den Geräteeintrag und deinstalliere das Repository im Marketplace oder in HACS.
 
