@@ -5,7 +5,7 @@ English · [Deutsch](#deutsch)
 Connect your weather & radar home (4th generation or later) to Home Assistant over your local network.
 The 4th-generation model is called WOH4. Earlier generations are not compatible.
 Read the station's temperature, humidity and brightness sensors, control its display,
-and open a Home Assistant dashboard or camera on the station.
+and open a Home Assistant dashboard or camera on the station. You can connect multiple stations.
 
 ## Compatibility
 
@@ -29,11 +29,29 @@ See the [release notes][releases] for the integration version that matches your 
 - **Dashboard:** On the station's device page in Home Assistant, choose a dashboard in **Dashboard**. If the installed version lists tabs, you can select one directly. **No dashboard** hides the button on the station.
 - **Camera:** In an automation or under **Tools → Actions**, use **wetteronline home: Show camera (select station)** and choose a station and a `camera.*` entity. The default display time is 30 seconds. On compatible stations, playback uses WebRTC or HLS, with an MJPEG snapshot fallback for cameras without either stream type. Camera capabilities vary by integration.
 - **Optional camera button:** Choose an existing **Button script** and enter a **Button label**, for example *Turn on entry light*. Leave both fields empty to show only video. Anyone at the station can start that script once while the dialog is open. If the script unlocks a door, it can do so directly; add any confirmation you want to the script itself.
+- **Brightness:** Setting **Display brightness**, including in an automation, saves a manual setting and turns off automatic adjustment. Turn on **Automatically adjust screen brightness** to use the light sensor again. Setting brightness to 0% does not turn the display off.
+
+## Camera details
+
+**Show camera** can also target the display switch of one or more stations. The switch must be enabled and visible when selecting a device or area. **Show camera (select station)** (`wohome.open_camera`) remains available:
+
+```yaml
+action: wohome.open_camera
+data:
+  device_id: YOUR_STATION_DEVICE_ID
+  camera_entity_id: camera.front_door
+  duration: 30
+```
+
+The station wakes up, plays video without audio, and returns to standby when the dialog closes if the display was initially off. A new request replaces the current video and resets the timer. The station only starts playback on request and releases its player when the dialog closes or goes into the background. The action does not stop other viewers' streams.
+
+WebRTC is preferred; HLS is the fallback if WebRTC is unavailable or fails and the camera supports HLS. MJPEG uses updated snapshots for cameras without either stream type. A working dashboard or WebRTC signaling connection does not guarantee that WebRTC media can reach the station. For WebRTC across networks, check ICE connectivity, firewall rules and the camera provider's network settings.
 
 ## Security and troubleshooting
 
 - **Keep the device API local.** Home Assistant controls the station over paired HTTPS and verifies the stored certificate fingerprint. Do not forward the station's port `8080` to the Internet.
-- **Use HTTPS for the Home Assistant URL, too.** For dashboards and cameras, set an address the station can reach under **Settings → System → Network**. The protected station connection does not encrypt separate dashboard or stream requests made over HTTP. Do not share pairing credentials or camera stream URLs, or put them in automations or logs.
+- **Use HTTPS for the Home Assistant URL, too.** For dashboards and cameras, set an address the station can reach under **Settings → System → Network**. The protected station connection does not encrypt separate dashboard or stream requests. Plain HTTP can expose stream tokens or dashboard login data to anyone able to observe the traffic.
+- **Keep pairing credentials and stream URLs private.** Do not put them in automations or logs. Home Assistant supplies the playback URL; the camera player does not use the dashboard login. WebRTC signaling uses an expiring URL scoped to one camera. An HLS stream token does not share that expiry.
 - **If discovery or playback fails:** Check that the station and Home Assistant can reach each other. Use manual setup if discovery fails. For video, verify the camera works in Home Assistant and that the station can reach the configured Home Assistant URL. After updating the station, reload the integration to detect new capabilities.
 - **To disconnect or pair again:** Choose **Disconnect** in the station's Home Assistant settings to revoke access, even if the old Home Assistant instance is offline. To reconnect, follow the reauthentication prompt if available, or choose **Reconfigure** on the existing Home Assistant entry. To uninstall, disconnect the station, remove its entry under **Settings → Devices & services**, then uninstall the repository from Marketplace or HACS.
 
@@ -46,7 +64,23 @@ Die Integration unterstützt **wetteronline home ab der 4. Generation**. Das Mod
 
 **Ausprobieren:** Wähle auf der Geräteseite unter **Dashboard** ein Dashboard oder einen verfügbaren Tab. Für ein Kamerabild nutze in einer Automation **Kamera anzeigen (Station auswählen)** und wähle Station und Kamera. Auf einer kompatiblen Stations-App kannst du zusätzlich **Button-Skript** und **Button-Beschriftung** angeben, z. B. für ein Lichtskript. Jede Person am Display kann das ausgewählte Skript einmal pro geöffnetem Dialog starten.
 
+**Gut zu wissen:** Manuelle Displayhelligkeit schaltet die automatische Anpassung aus. Mit **Kamera anzeigen** kannst du auch mehrere Stationen über ihre sichtbaren Display-Schalter ansprechen. Das [Kamera-Beispiel](#camera-details) steht oben.
+
 **Sicherheit:** Die Verbindung zur Station ist per Kopplung und HTTPS geschützt. **Leite Port `8080` nicht ins Internet weiter.** Trage für Dashboard und Kamera unter **Einstellungen → System → Netzwerk** eine von der Station erreichbare **HTTPS-Adresse** für Home Assistant ein; diese Verbindungen sind von der Geräte-Kopplung getrennt. Teile keine Kopplungsdaten oder Stream-Links. Mit **Trennen** in den Home-Assistant-Einstellungen der Station widerrufst du den Zugriff. Zum Deinstallieren entferne danach den Geräteeintrag und deinstalliere das Repository im Marketplace oder in HACS.
+
+## Development checks / Prüfungen
+
+Check Python syntax in the repository / Python-Syntax im Repository prüfen:
+
+```shell
+python3 -m compileall -q custom_components/wohome
+```
+
+Check the configuration from a Home Assistant terminal with the `ha` CLI / Konfiguration im Home-Assistant-Terminal mit `ha`-CLI prüfen:
+
+```shell
+ha core check
+```
 
 License / Lizenz: [Apache License 2.0](LICENSE).
 
