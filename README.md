@@ -30,6 +30,7 @@ See the [release notes][releases] for the integration version that matches your 
 - **Camera:** In an automation or under **Tools → Actions**, use **wetteronline home: Show camera (select station)** and choose a station and a `camera.*` entity. The default display time is 30 seconds. On compatible stations, playback uses WebRTC or HLS, with an MJPEG snapshot fallback for cameras without either stream type. Camera capabilities vary by integration.
 - **Optional camera button:** Choose an existing **Button script** and enter a **Button label**, for example *Turn on entry light*. Leave both fields empty to show only video. Anyone at the station can start that script once while the dialog is open. If the script unlocks a door, it can do so directly; add any confirmation you want to the script itself.
 - **Brightness:** Setting **Display brightness**, including in an automation, saves a manual setting and turns off automatic adjustment. Turn on **Automatically adjust screen brightness** to use the light sensor again. Setting brightness to 0% does not turn the display off.
+- **Messages:** On a compatible station, use **Show message** with a display duration for a timed message. To keep it until dismissed, leave the duration empty and enter a **Message ID** instead. **Clear message** removes a reminder with that ID. Messages do not switch the display on or off.
 
 ## Camera details
 
@@ -67,6 +68,8 @@ Die Integration unterstützt **wetteronline home ab der 4. Generation**. Das Mod
 **Ausprobieren:** Wähle auf der Geräteseite unter **Dashboard** ein Dashboard oder einen verfügbaren Tab. Für ein Kamerabild nutze in einer Automation **Kamera anzeigen (Station auswählen)** und wähle Station und Kamera. Auf einer kompatiblen Stations-App kannst du zusätzlich **Button-Skript** und **Button-Beschriftung** angeben, z. B. für ein Lichtskript. Jede Person am Display kann das ausgewählte Skript einmal pro geöffnetem Dialog starten.
 
 **Gut zu wissen:** Manuelle Displayhelligkeit schaltet die automatische Anpassung aus. Für mehrere Stationen nutze **Kamera anzeigen**. Fehlt dabei eine Station in der Zielauswahl, prüfe, ob ihr Schalter **Bildschirm** in Home Assistant aktiviert und sichtbar ist. Das [Kamera-Beispiel](#camera-details) steht oben.
+
+**Nachrichten:** Nutze auf einer kompatiblen Station **Nachricht anzeigen** mit Anzeigedauer für einen kurzen Hinweis. Lass die Dauer leer und gib stattdessen eine **Kennung** ein, wenn die Erinnerung bis zum Schließen sichtbar bleiben soll. Mit **Nachricht entfernen** kannst du sie gezielt löschen. Nachrichten ändern den Bildschirmzustand nicht.
 
 **Sicherheit:** Die Verbindung zur Station ist per Kopplung und HTTPS geschützt. **Leite Port `8080` nicht ins Internet weiter.** Trage für Dashboard und Kamera unter **Einstellungen → System → Netzwerk** eine von der Station erreichbare **HTTPS-Adresse** für Home Assistant ein; diese Verbindungen sind von der Geräte-Kopplung getrennt. Teile keine Kopplungsdaten oder Stream-Links. Mit **Trennen** in den Home-Assistant-Einstellungen der Station widerrufst du den Zugriff. Zum Deinstallieren entferne danach den Geräteeintrag und deinstalliere das Repository im Marketplace oder in HACS.
 

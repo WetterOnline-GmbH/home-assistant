@@ -38,6 +38,10 @@
     }
   },
   "exceptions": {
+    "messages_unsupported": {"message": "Update the station app and reload the integration to show messages."},
+    "message_lifetime_invalid": {"message": "Enter a display duration for a timed message or an ID for a reminder."},
+    "reminder_active": {"message": "A reminder is already active on this station."},
+    "message_failed": {"message": "Could not update the message. Check the station connection and pairing."},
     "unsupported_api": {"message": "The device uses an unsupported API version."},
     "device_action_failed": {"message": "Could not control wetteronline home. Check its connection and pairing."},
     "dashboard_failed": {"message": "Could not send the dashboard to wetteronline home. Check the Home Assistant address and device connection."},
@@ -53,6 +57,38 @@
     }
   },
   "services": {
+    "show_message": {
+      "name": "Show message",
+      "description": "Show a timed message or keep a reminder until it is dismissed. Does not wake the display.",
+      "fields": {
+        "device_id": {
+          "name": "Station"
+        },
+        "text": {
+          "name": "Message"
+        },
+        "duration": {
+          "name": "Display duration",
+          "description": "Leave blank for a reminder with no time limit."
+        },
+        "message_id": {
+          "name": "Message ID",
+          "description": "Required for reminders without a display duration."
+        }
+      }
+    },
+    "clear_message": {
+      "name": "Clear message",
+      "description": "Remove a reminder with the specified ID.",
+      "fields": {
+        "device_id": {
+          "name": "Station"
+        },
+        "message_id": {
+          "name": "Message ID"
+        }
+      }
+    },
     "open_camera_on_target": {
       "name": "Show camera",
       "description": "Show a camera stream on the selected station display.",

@@ -78,8 +78,8 @@ async def exercise_camera_target(tmp_path, monkeypatch):
     monkeypatch.setattr(services, "dashboard_url", lambda _, path: "http://example.test" + path)
     services.async_setup_services(hass)
     descriptions = load_yaml_dict(str(Path(__file__).resolve().parents[1] / "custom_components/wohome/services.yaml"))
-    for name in ("open_camera", "open_camera_on_target"):
-        service.async_set_service_schema(hass, "wohome", name, descriptions[name])
+    for name, description in descriptions.items():
+        service.async_set_service_schema(hass, "wohome", name, description)
 
     first, second = stations
     available = await async_get_services_for_target(hass, {"device_id": first[1].id}, True)

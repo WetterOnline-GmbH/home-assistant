@@ -37,6 +37,50 @@ open_camera:
       description: Button text, up to 40 characters. Required when a script is selected.
       selector:
         text:
+show_message:
+  name: Show message
+  description: Show a timed message or keep a reminder until it is dismissed. Does not wake the display.
+  fields:
+    device_id:
+      name: Station
+      required: true
+      selector:
+        device:
+          integration: wohome
+    text:
+      name: Message
+      required: true
+      selector:
+        text:
+    duration:
+      name: Display duration
+      description: Leave blank for a reminder. Provide either a duration or a message ID.
+      selector:
+        number:
+          min: 5
+          max: 120
+          mode: box
+          unit_of_measurement: s
+    message_id:
+      name: Message ID
+      description: Required for reminders without a display duration. Use the same ID to update or clear the reminder.
+      selector:
+        text:
+clear_message:
+  name: Clear message
+  description: Remove a reminder with the specified ID.
+  fields:
+    device_id:
+      name: Station
+      required: true
+      selector:
+        device:
+          integration: wohome
+    message_id:
+      name: Message ID
+      required: true
+      selector:
+        text:
 open_camera_on_target:
   name: Show camera
   description: Show a Home Assistant camera on the selected station display.

@@ -38,6 +38,10 @@
     }
   },
   "exceptions": {
+    "messages_unsupported": {"message": "Aktualisiere die Stations-App und lade die Integration neu, um Nachrichten anzuzeigen."},
+    "message_lifetime_invalid": {"message": "Gib für eine temporäre Nachricht die Anzeigedauer oder für eine dauerhafte Erinnerung die Kennung ein."},
+    "reminder_active": {"message": "Auf dieser Station ist bereits eine Erinnerung aktiv."},
+    "message_failed": {"message": "Die Nachricht konnte nicht geändert werden. Prüfe Verbindung und Kopplung."},
     "unsupported_api": {"message": "Das Gerät verwendet eine nicht unterstützte API-Version."},
     "device_action_failed": {"message": "wetteronline home konnte nicht gesteuert werden. Prüfe Verbindung und Kopplung."},
     "dashboard_failed": {"message": "Dashboard konnte nicht an wetteronline home gesendet werden. Prüfe die Home-Assistant-Adresse und Geräteverbindung."},
@@ -53,6 +57,38 @@
     }
   },
   "services": {
+    "show_message": {
+      "name": "Nachricht anzeigen",
+      "description": "Zeigt kurz eine Nachricht oder lässt eine Erinnerung bis zum Schließen stehen. Das Display bleibt unverändert.",
+      "fields": {
+        "device_id": {
+          "name": "Station"
+        },
+        "text": {
+          "name": "Nachricht"
+        },
+        "duration": {
+          "name": "Anzeigedauer",
+          "description": "Für eine Erinnerung ohne Zeitlimit leer lassen."
+        },
+        "message_id": {
+          "name": "Kennung",
+          "description": "Erforderlich für Erinnerungen ohne Anzeigedauer."
+        }
+      }
+    },
+    "clear_message": {
+      "name": "Nachricht entfernen",
+      "description": "Entfernt die Erinnerung mit der angegebenen Kennung.",
+      "fields": {
+        "device_id": {
+          "name": "Station"
+        },
+        "message_id": {
+          "name": "Kennung"
+        }
+      }
+    },
     "open_camera_on_target": {
       "name": "Kamera anzeigen",
       "description": "Zeigt einen Kamerastream auf dem ausgewählten Stationsdisplay an.",
