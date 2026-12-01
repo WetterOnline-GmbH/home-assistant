@@ -43,6 +43,8 @@ class WoHomeApi:
             ssl=self._ssl(), headers=self._headers(),
         ) as response:
             response.raise_for_status()
+            if response.status == 204:
+                return {}
             return await response.json(content_type=None)
 
     async def get_info(self) -> dict[str, Any]:
@@ -95,6 +97,24 @@ class WoHomeApi:
     async def set_auto_brightness(self, enabled: bool) -> None:
         await self._put_json("/auto_brightness", {"enabled": enabled})
 
+    async def show_message(
+        self, text: str, *, duration: int | None, message_id: str | None, highlight: bool = False,
+    ) -> None:
+        body: dict[str, str | int | bool] = {"text": text}
+        if duration is not None:
+            body["duration"] = duration
+        if message_id is not None:
+            body["id"] = message_id
+        if highlight:
+            body["highlight"] = True
+        await self._put_json("/message", body)
+
+    async def clear_message(self, message_id: str) -> None:
+        async with self._session.delete(
+            self._url(f"/message/{message_id}"), timeout=self._timeout, ssl=self._ssl(), headers=self._headers(),
+        ) as response:
+            response.raise_for_status()
+
     async def set_dashboard(self, url: str) -> None:
         await self._put_json("/dashboard", {"url": url})
 
@@ -102,6 +122,7 @@ class WoHomeApi:
         self, url: str, title: str, duration: int, *,
         webrtc_url: str | None = None, mjpeg_url: str | None = None,
         action: dict[str, str] | None = None,
+        second_action: dict[str, str] | None = None,
     ) -> None:
         body: dict[str, Any] = {"url": url, "title": title, "duration": duration}
         if webrtc_url is not None:
@@ -110,6 +131,8 @@ class WoHomeApi:
             body["mjpeg_url"] = mjpeg_url
         if action is not None:
             body["action"] = action
+        if second_action is not None:
+            body["second_action"] = second_action
         await self._put_json("/camera", body)
 
     async def poll_camera_action(self, action_id: str) -> str:

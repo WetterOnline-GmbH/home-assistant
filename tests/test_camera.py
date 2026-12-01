@@ -1,6 +1,6 @@
 import asyncio
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, call as mock_call
 
 import pytest
 from homeassistant.config_entries import ConfigEntryState
@@ -141,6 +141,56 @@ def test_camera_button_is_omitted_for_older_stations(monkeypatch):
     entry.async_create_background_task.assert_not_called()
 
 
+@pytest.mark.parametrize("supports_second,only_second,expected", [
+    (True, False, ("Entry light", "Open door")),
+    (False, False, ("Entry light",)),
+    (False, True, ("Open door",)),
+])
+def test_camera_actions_match_station_support_and_dispatch_to_their_own_script(
+    monkeypatch, supports_second, only_second, expected,
+):
+    hass, entry, _, _, handler, call = camera_action(monkeypatch)
+    info = entry.runtime_data.coordinator.info
+    info.update(camera_action=True, camera_second_action=supports_second)
+    scripts = {"Entry light": "script.entry_light", "Open door": "script.open_door"}
+    if not only_second:
+        call.data.update(action_script=scripts["Entry light"], action_label="Entry light")
+    call.data.update(second_action_script=scripts["Open door"], second_action_label="Open door")
+    hass.states.get.return_value.state = "off"
+    hass.services.async_call = AsyncMock()
+    api = entry.runtime_data.api
+    api.finish_camera_action = AsyncMock()
+
+    async def exercise():
+        await handler(call)
+        options = api.open_camera.await_args.kwargs
+        actions = [options[key] for key in ("action", "second_action") if key in options]
+        assert tuple(action["label"] for action in actions) == expected
+        assert len({action["id"] for action in actions}) == len(expected)
+        api.poll_camera_action = AsyncMock(side_effect=lambda action_id: (
+            "pressed" if action_id == actions[-1]["id"] else "closed"
+        ))
+        workers = [args.args[1] for args in entry.async_create_background_task.call_args_list]
+        assert len(workers) == len(expected)
+        await asyncio.gather(*workers)
+        hass.services.async_call.assert_awaited_once_with(
+            "script", "turn_on", {"entity_id": scripts[expected[-1]]}, blocking=True, context=call.context,
+        )
+        api.poll_camera_action.assert_has_awaits([mock_call(action["id"]) for action in actions], any_order=True)
+        api.finish_camera_action.assert_awaited_once_with(actions[-1]["id"], True)
+
+    asyncio.run(exercise())
+
+
+def test_camera_second_button_requires_both_script_and_label(monkeypatch):
+    _, entry, _, _, handler, call = camera_action(monkeypatch)
+    call.data["second_action_script"] = "script.open_door"
+    with pytest.raises(ServiceValidationError) as error:
+        asyncio.run(handler(call))
+    assert error.value.translation_key == "camera_action_incomplete"
+    entry.runtime_data.api.open_camera.assert_not_awaited()
+
+
 def test_camera_button_requires_script_control_permission(monkeypatch):
     hass, entry, _, _, handler, call = camera_action(monkeypatch)
     call.data.update(action_script="script.entry_light", action_label="Entry light")
@@ -217,12 +267,14 @@ def test_service_is_registered_once():
     hass.services.async_register.assert_not_called()
 
 
-def test_camera_service_is_available_before_a_station_connects():
+def test_station_actions_are_available_before_a_station_connects():
     hass = Mock()
     hass.services.has_service.return_value = False
     assert asyncio.run(async_setup(hass, {}))
     hass.http.register_view.assert_called_once()
-    assert hass.services.async_register.call_count == 2
+    assert {args.args[1] for args in hass.services.async_register.call_args_list} == {
+        "open_camera", "open_camera_on_target", "show_message", "clear_message",
+    }
     hass.config_entries.async_get_entry.assert_not_called()
 
 

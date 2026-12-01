@@ -44,13 +44,17 @@
     }
   },
   "exceptions": {
+    "messages_unsupported": {"message": "Update the station app and reload the integration to show messages."},
+    "message_lifetime_invalid": {"message": "Enter a display duration for a timed message or an ID for a reminder."},
+    "reminder_active": {"message": "A reminder is already active on this station."},
+    "message_failed": {"message": "Could not update the message. Check the station connection and pairing."},
     "unsupported_api": {"message": "The device uses an unsupported API version."},
     "device_action_failed": {"message": "Could not control wetteronline home. Check its connection and pairing."},
     "dashboard_failed": {"message": "Could not send the dashboard to wetteronline home. Check the Home Assistant address and device connection."},
     "unknown_dashboard": {"message": "The selected dashboard is no longer available."},
     "camera_station_unavailable": {"message": "Select an available wetteronline home device."},
     "camera_unsupported": {"message": "Update the device app and reload the integration to enable the camera."},
-    "camera_action_incomplete": {"message": "Select a script and enter a label to show the button."},
+    "camera_action_incomplete": {"message": "Select a script and enter a label for each button."},
     "camera_script_unavailable": {"message": "Select an available script."},
     "camera_not_found": {"message": "Select an existing camera entity."},
     "camera_failed": {"message": "Could not open the camera. Check streaming support and the connection to the device."},
@@ -59,6 +63,42 @@
     }
   },
   "services": {
+    "show_message": {
+      "name": "Show message",
+      "description": "Show a timed message or keep a reminder until it is dismissed. Does not wake the display.",
+      "fields": {
+        "device_id": {
+          "name": "Station"
+        },
+        "text": {
+          "name": "Message"
+        },
+        "duration": {
+          "name": "Display duration",
+          "description": "Leave blank for a reminder with no time limit."
+        },
+        "message_id": {
+          "name": "Message ID",
+          "description": "Required for reminders without a display duration."
+        },
+        "highlight": {
+          "name": "Highlight",
+          "description": "Draw attention to the message with a colored accent."
+        }
+      }
+    },
+    "clear_message": {
+      "name": "Clear message",
+      "description": "Remove a reminder with the specified ID.",
+      "fields": {
+        "device_id": {
+          "name": "Station"
+        },
+        "message_id": {
+          "name": "Message ID"
+        }
+      }
+    },
     "open_camera_on_target": {
       "name": "Show camera",
       "description": "Show a camera stream on the selected station display.",
@@ -66,7 +106,9 @@
         "camera_entity_id": {"name": "Camera"},
         "duration": {"name": "Display duration"},
         "action_script": {"name": "Button script", "description": "Optional script. Anyone at the station can start it by pressing the button."},
-        "action_label": {"name": "Button label", "description": "Up to 40 characters. Required when a script is selected."}
+        "action_label": {"name": "Button label", "description": "Up to 40 characters. Required when a script is selected."},
+        "second_action_script": {"name": "Second button script", "description": "Optional second script on compatible stations."},
+        "second_action_label": {"name": "Second button label", "description": "Up to 40 characters. Required when a second script is selected."}
       }
     },
     "open_camera": {
@@ -77,7 +119,9 @@
         "camera_entity_id": {"name": "Camera"},
         "duration": {"name": "Display duration"},
         "action_script": {"name": "Button script", "description": "Optional script. Anyone at the station can start it by pressing the button."},
-        "action_label": {"name": "Button label", "description": "Up to 40 characters. Required when a script is selected."}
+        "action_label": {"name": "Button label", "description": "Up to 40 characters. Required when a script is selected."},
+        "second_action_script": {"name": "Second button script", "description": "Optional second script on compatible stations."},
+        "second_action_label": {"name": "Second button label", "description": "Up to 40 characters. Required when a second script is selected."}
       }
     }
   },

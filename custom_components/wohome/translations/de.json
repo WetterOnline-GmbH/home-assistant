@@ -44,13 +44,17 @@
     }
   },
   "exceptions": {
+    "messages_unsupported": {"message": "Aktualisiere die Stations-App und lade die Integration neu, um Nachrichten anzuzeigen."},
+    "message_lifetime_invalid": {"message": "Gib für eine temporäre Nachricht die Anzeigedauer oder für eine dauerhafte Erinnerung die Kennung ein."},
+    "reminder_active": {"message": "Auf dieser Station ist bereits eine Erinnerung aktiv."},
+    "message_failed": {"message": "Die Nachricht konnte nicht geändert werden. Prüfe Verbindung und Kopplung."},
     "unsupported_api": {"message": "Das Gerät verwendet eine nicht unterstützte API-Version."},
     "device_action_failed": {"message": "wetteronline home konnte nicht gesteuert werden. Prüfe Verbindung und Kopplung."},
     "dashboard_failed": {"message": "Dashboard konnte nicht an wetteronline home gesendet werden. Prüfe die Home-Assistant-Adresse und Geräteverbindung."},
     "unknown_dashboard": {"message": "Das ausgewählte Dashboard ist nicht mehr verfügbar."},
     "camera_station_unavailable": {"message": "Wähle ein verfügbares wetteronline home."},
     "camera_unsupported": {"message": "Aktualisiere die Geräte-App und lade die Integration neu, um die Kamera zu verwenden."},
-    "camera_action_incomplete": {"message": "Gib ein Skript und eine Beschriftung an, um den Button einzublenden."},
+    "camera_action_incomplete": {"message": "Wähle für jeden Button ein Skript und gib eine Beschriftung ein."},
     "camera_script_unavailable": {"message": "Wähle ein verfügbares Skript."},
     "camera_not_found": {"message": "Wähle eine vorhandene Kamera-Entität."},
     "camera_failed": {"message": "Kamera konnte nicht geöffnet werden. Prüfe Stream-Unterstützung und die Verbindung zum Gerät."},
@@ -59,6 +63,42 @@
     }
   },
   "services": {
+    "show_message": {
+      "name": "Nachricht anzeigen",
+      "description": "Zeigt kurz eine Nachricht oder lässt eine Erinnerung bis zum Schließen stehen. Das Display bleibt unverändert.",
+      "fields": {
+        "device_id": {
+          "name": "Station"
+        },
+        "text": {
+          "name": "Nachricht"
+        },
+        "duration": {
+          "name": "Anzeigedauer",
+          "description": "Für eine Erinnerung ohne Zeitlimit leer lassen."
+        },
+        "message_id": {
+          "name": "Kennung",
+          "description": "Erforderlich für Erinnerungen ohne Anzeigedauer."
+        },
+        "highlight": {
+          "name": "Hervorheben",
+          "description": "Hebt die Nachricht mit einem farbigen Akzent hervor."
+        }
+      }
+    },
+    "clear_message": {
+      "name": "Nachricht entfernen",
+      "description": "Entfernt die Erinnerung mit der angegebenen Kennung.",
+      "fields": {
+        "device_id": {
+          "name": "Station"
+        },
+        "message_id": {
+          "name": "Kennung"
+        }
+      }
+    },
     "open_camera_on_target": {
       "name": "Kamera anzeigen",
       "description": "Zeigt einen Kamerastream auf dem ausgewählten Stationsdisplay an.",
@@ -66,7 +106,9 @@
         "camera_entity_id": {"name": "Kamera"},
         "duration": {"name": "Anzeigedauer"},
         "action_script": {"name": "Button-Skript", "description": "Optionales Skript. Jede Person am Display kann es über den eingeblendeten Button starten."},
-        "action_label": {"name": "Button-Beschriftung", "description": "Bis zu 40 Zeichen. Erforderlich, wenn ein Skript ausgewählt ist."}
+        "action_label": {"name": "Button-Beschriftung", "description": "Bis zu 40 Zeichen. Erforderlich, wenn ein Skript ausgewählt ist."},
+        "second_action_script": {"name": "Zweites Button-Skript", "description": "Optionales zweites Skript für kompatible Stationen."},
+        "second_action_label": {"name": "Zweite Button-Beschriftung", "description": "Bis zu 40 Zeichen. Erforderlich, wenn ein zweites Skript ausgewählt ist."}
       }
     },
     "open_camera": {
@@ -77,7 +119,9 @@
         "camera_entity_id": {"name": "Kamera"},
         "duration": {"name": "Anzeigedauer"},
         "action_script": {"name": "Button-Skript", "description": "Optionales Skript. Jede Person am Display kann es über den eingeblendeten Button starten."},
-        "action_label": {"name": "Button-Beschriftung", "description": "Bis zu 40 Zeichen. Erforderlich, wenn ein Skript ausgewählt ist."}
+        "action_label": {"name": "Button-Beschriftung", "description": "Bis zu 40 Zeichen. Erforderlich, wenn ein Skript ausgewählt ist."},
+        "second_action_script": {"name": "Zweites Button-Skript", "description": "Optionales zweites Skript für kompatible Stationen."},
+        "second_action_label": {"name": "Zweite Button-Beschriftung", "description": "Bis zu 40 Zeichen. Erforderlich, wenn ein zweites Skript ausgewählt ist."}
       }
     }
   },
