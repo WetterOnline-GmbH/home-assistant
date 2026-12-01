@@ -74,6 +74,10 @@
         "message_id": {
           "name": "Kennung",
           "description": "Erforderlich für Erinnerungen ohne Anzeigedauer."
+        },
+        "highlight": {
+          "name": "Hervorheben",
+          "description": "Hebt die Nachricht mit einem farbigen Akzent hervor."
         }
       }
     },

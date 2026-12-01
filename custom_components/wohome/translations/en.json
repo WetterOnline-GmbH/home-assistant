@@ -74,6 +74,10 @@
         "message_id": {
           "name": "Message ID",
           "description": "Required for reminders without a display duration."
+        },
+        "highlight": {
+          "name": "Highlight",
+          "description": "Draw attention to the message with a colored accent."
         }
       }
     },

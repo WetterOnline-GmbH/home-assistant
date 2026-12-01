@@ -47,8 +47,9 @@ MESSAGE_ID_SCHEMA = vol.All(cv.string, vol.Match(r"[A-Za-z0-9][A-Za-z0-9._-]{0,6
 SHOW_MESSAGE_SCHEMA = vol.Schema({
     vol.Required("device_id"): cv.string,
     vol.Required("text"): vol.All(cv.string, str.strip, vol.Length(min=1, max=120)),
-    vol.Optional("duration"): vol.All(cv.positive_int, vol.Range(min=5, max=120)),
-    vol.Optional("message_id"): MESSAGE_ID_SCHEMA,
+    vol.Optional("duration"): vol.Any(None, "", vol.All(cv.positive_int, vol.Range(min=5, max=120))),
+    vol.Optional("message_id"): vol.Any(None, "", MESSAGE_ID_SCHEMA),
+    vol.Optional("highlight", default=False): cv.boolean,
 })
 CLEAR_MESSAGE_SCHEMA = vol.Schema({
     vol.Required("device_id"): cv.string,
@@ -270,13 +271,15 @@ def async_setup_services(hass: HomeAssistant) -> None:
     )
 
     async def show_message(call: ServiceCall) -> None:
-        duration = call.data.get("duration")
-        message_id = call.data.get("message_id")
+        duration = call.data.get("duration") or None
+        message_id = call.data.get("message_id") or None
         if (duration is None) == (message_id is None):
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="message_lifetime_invalid")
         api = await _async_message_api(hass, call)
         try:
-            await api.show_message(call.data["text"], duration=duration, message_id=message_id)
+            await api.show_message(
+                call.data["text"], duration=duration, message_id=message_id, highlight=call.data["highlight"],
+            )
         except ClientResponseError as error:
             if error.status == 409:
                 raise ServiceValidationError(translation_domain=DOMAIN, translation_key="reminder_active") from None

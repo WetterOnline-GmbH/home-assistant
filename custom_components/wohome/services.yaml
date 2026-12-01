@@ -78,6 +78,12 @@ show_message:
       description: Required for reminders without a display duration. Use the same ID to update or clear the reminder.
       selector:
         text:
+    highlight:
+      name: Highlight
+      required: true
+      default: false
+      selector:
+        boolean:
 clear_message:
   name: Clear message
   description: Remove a reminder with the specified ID.

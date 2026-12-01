@@ -93,12 +93,16 @@ class WoHomeApi:
     async def set_auto_brightness(self, enabled: bool) -> None:
         await self._put_json("/auto_brightness", {"enabled": enabled})
 
-    async def show_message(self, text: str, *, duration: int | None, message_id: str | None) -> None:
-        body: dict[str, str | int] = {"text": text}
+    async def show_message(
+        self, text: str, *, duration: int | None, message_id: str | None, highlight: bool = False,
+    ) -> None:
+        body: dict[str, str | int | bool] = {"text": text}
         if duration is not None:
             body["duration"] = duration
         if message_id is not None:
             body["id"] = message_id
+        if highlight:
+            body["highlight"] = True
         await self._put_json("/message", body)
 
     async def clear_message(self, message_id: str) -> None:

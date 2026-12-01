@@ -22,19 +22,25 @@ def message_handlers(monkeypatch):
     return hass, api, handlers
 
 
-def test_message_actions_use_a_timeout_or_a_reminder_id(monkeypatch):
+@pytest.mark.parametrize("blank", [None, ""])
+def test_message_actions_use_a_timeout_or_a_reminder_id(monkeypatch, blank):
     _, api, handlers = message_handlers(monkeypatch)
     call = SimpleNamespace(context=SimpleNamespace(user_id=None))
 
     async def exercise():
-        call.data = services.SHOW_MESSAGE_SCHEMA({"device_id": "station", "text": " Washing ", "duration": 20})
+        call.data = services.SHOW_MESSAGE_SCHEMA({
+            "device_id": "station", "text": " Washing ", "duration": 20, "message_id": blank, "highlight": True,
+        })
         await handlers["show_message"](call)
-        api.show_message.assert_awaited_once_with("Washing", duration=20, message_id=None)
-        call.data = services.SHOW_MESSAGE_SCHEMA({"device_id": "station", "text": "Bins", "message_id": "bins"})
+        api.show_message.assert_awaited_once_with("Washing", duration=20, message_id=None, highlight=True)
+        call.data = services.SHOW_MESSAGE_SCHEMA({
+            "device_id": "station", "text": "Bins", "message_id": "bins", "duration": blank,
+        })
         api.show_message.side_effect = ClientResponseError(Mock(), (), status=409)
         with pytest.raises(ServiceValidationError) as error:
             await handlers["show_message"](call)
         assert error.value.translation_key == "reminder_active"
+        api.show_message.assert_awaited_with("Bins", duration=None, message_id="bins", highlight=False)
         call.data = services.CLEAR_MESSAGE_SCHEMA({"device_id": "station", "message_id": "bins"})
         await handlers["clear_message"](call)
         api.clear_message.assert_awaited_once_with("bins")
