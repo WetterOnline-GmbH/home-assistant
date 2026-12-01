@@ -23,6 +23,7 @@ def test_camera_api_command(webrtc_url, station_tls):
     async def exercise():
         bodies = []
         action = {"id": "a" * 32, "label": "Entry light"} if webrtc_url else None
+        second_action = {"id": "b" * 32, "label": "Open door"} if action else None
 
         async def handler(request):
             bodies.append((request.path, await request.json()))
@@ -46,7 +47,10 @@ def test_camera_api_command(webrtc_url, station_tls):
         try:
             async with ClientSession() as session:
                 api = WoHomeApi(session, "127.0.0.1", port, "test-key", fingerprint)
-                await api.open_camera("http://ha.example/stream.m3u8", "Door", 30, webrtc_url=webrtc_url, action=action)
+                await api.open_camera(
+                    "http://ha.example/stream.m3u8", "Door", 30, webrtc_url=webrtc_url,
+                    action=action, second_action=second_action,
+                )
                 if action:
                     assert await api.poll_camera_action(action["id"]) == "pressed"
                     await api.finish_camera_action(action["id"], True)
@@ -55,6 +59,7 @@ def test_camera_api_command(webrtc_url, station_tls):
                 expected["webrtc_url"] = webrtc_url
             if action:
                 expected["action"] = action
+                expected["second_action"] = second_action
             expected_requests = [("/api/v2/camera", expected)]
             if action:
                 expected_requests.extend([

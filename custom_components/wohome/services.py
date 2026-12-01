@@ -28,11 +28,18 @@ SERVICE_OPEN_CAMERA_ON_TARGET = "open_camera_on_target"
 SERVICE_SHOW_MESSAGE = "show_message"
 SERVICE_CLEAR_MESSAGE = "clear_message"
 LOGGER = logging.getLogger(__name__)
+BUTTON_LABEL_SCHEMA = vol.All(cv.string, str.strip, vol.Length(min=1, max=40))
+CAMERA_BUTTON_FIELDS = (
+    ("action_script", "action_label"),
+    ("second_action_script", "second_action_label"),
+)
 CAMERA_FIELDS = {
     vol.Required("camera_entity_id"): cv.entity_id,
     vol.Optional("duration", default=30): vol.All(cv.positive_int, vol.Range(min=1, max=300)),
     vol.Optional("action_script"): cv.entity_domain("script"),
-    vol.Optional("action_label"): vol.All(cv.string, str.strip, vol.Length(min=1, max=40)),
+    vol.Optional("action_label"): BUTTON_LABEL_SCHEMA,
+    vol.Optional("second_action_script"): cv.entity_domain("script"),
+    vol.Optional("second_action_label"): BUTTON_LABEL_SCHEMA,
 }
 OPEN_CAMERA_SCHEMA = vol.Schema({vol.Required("device_id"): cv.string, **CAMERA_FIELDS})
 OPEN_CAMERA_TARGET_SCHEMA = cv.make_entity_service_schema(CAMERA_FIELDS)
@@ -80,6 +87,18 @@ async def _async_message_api(hass: HomeAssistant, call: ServiceCall) -> WoHomeAp
     if runtime.coordinator.info.get("messages") is not True:
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="messages_unsupported")
     return runtime.api
+
+
+def _configured_camera_buttons(call: ServiceCall) -> list[tuple[str, str]]:
+    buttons = []
+    for script_field, label_field in CAMERA_BUTTON_FIELDS:
+        script = call.data.get(script_field)
+        label = call.data.get(label_field)
+        if (script is None) != (label is None):
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="camera_action_incomplete")
+        if script is not None and label is not None:
+            buttons.append((script, label))
+    return buttons
 
 
 async def _async_check_camera_script(hass: HomeAssistant, script: str, context: Context) -> None:
@@ -146,17 +165,18 @@ def async_setup_services(hass: HomeAssistant) -> None:
         camera = hass.states.get(entity_id)
         if not entity_id.startswith("camera.") or camera is None:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="camera_not_found")
-        script = call.data.get("action_script")
-        action_label = call.data.get("action_label")
-        if (script is None) != (action_label is None):
-            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="camera_action_incomplete")
+        buttons = _configured_camera_buttons(call)
         runtime = entry.runtime_data
-        action_id = None
+        actions = {}
         camera_options = {}
-        if script is not None and runtime.coordinator.info.get("camera_action") is True:
-            await _async_check_camera_script(hass, script, call.context)
-            action_id = uuid4().hex
-            camera_options["action"] = {"id": action_id, "label": action_label}
+        if runtime.coordinator.info.get("camera_action") is True:
+            supports_second = runtime.coordinator.info.get("camera_second_action") is True
+            slots = ("action", "second_action") if supports_second else ("action",)
+            for slot, (script, label) in zip(slots, buttons, strict=False):
+                await _async_check_camera_script(hass, script, call.context)
+                action_id = uuid4().hex
+                actions[action_id] = script
+                camera_options[slot] = {"id": action_id, "label": label}
         title = str(camera.attributes.get("friendly_name") or entity_id).strip()[:120] or entity_id
         duration = call.data["duration"]
         try:
@@ -185,7 +205,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
             raise HomeAssistantError(
                 translation_domain=DOMAIN, translation_key="camera_failed"
             ) from None
-        if action_id is not None:
+        for action_id, script in actions.items():
             entry.async_create_background_task(
                 hass, _async_handle_camera_action(hass, runtime.api, action_id, script, deadline, call.context),
                 "wohome camera action",
@@ -236,6 +256,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
                     raise Unauthorized()
         camera_data = {key: call.data[key] for key in (
             "camera_entity_id", "duration", "action_script", "action_label",
+            "second_action_script", "second_action_label",
         ) if key in call.data}
         for device_id in sorted(displays):
             await hass.services.async_call(

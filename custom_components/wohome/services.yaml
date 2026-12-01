@@ -37,6 +37,18 @@ open_camera:
       description: Button text, up to 40 characters. Required when a script is selected.
       selector:
         text:
+    second_action_script:
+      name: Second button script
+      description: Optional second script on compatible stations.
+      selector:
+        entity:
+          filter:
+            domain: script
+    second_action_label:
+      name: Second button label
+      description: Button text, up to 40 characters. Required when a second script is selected.
+      selector:
+        text:
 show_message:
   name: Show message
   description: Show a timed message or keep a reminder until it is dismissed. Does not wake the display.
@@ -116,5 +128,17 @@ open_camera_on_target:
     action_label:
       name: Button label
       description: Button text, up to 40 characters. Required when a script is selected.
+      selector:
+        text:
+    second_action_script:
+      name: Second button script
+      description: Optional second script on compatible stations.
+      selector:
+        entity:
+          filter:
+            domain: script
+    second_action_label:
+      name: Second button label
+      description: Button text, up to 40 characters. Required when a second script is selected.
       selector:
         text:

@@ -114,6 +114,7 @@ class WoHomeApi:
         self, url: str, title: str, duration: int, *,
         webrtc_url: str | None = None, mjpeg_url: str | None = None,
         action: dict[str, str] | None = None,
+        second_action: dict[str, str] | None = None,
     ) -> None:
         body: dict[str, Any] = {"url": url, "title": title, "duration": duration}
         if webrtc_url is not None:
@@ -122,6 +123,8 @@ class WoHomeApi:
             body["mjpeg_url"] = mjpeg_url
         if action is not None:
             body["action"] = action
+        if second_action is not None:
+            body["second_action"] = second_action
         await self._put_json("/camera", body)
 
     async def poll_camera_action(self, action_id: str) -> str:
