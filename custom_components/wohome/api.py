@@ -32,9 +32,13 @@ class WoHomeApi:
         return {"Authorization": f"Bearer {self._key}"} if self._key else {}
 
     async def _get_json(self, path: str) -> dict[str, Any]:
-        async with self._session.get(self._url(path), timeout=self._timeout,
-                                     ssl=self._ssl(), headers=self._headers()) as response:
+        async with self._session.get(
+            self._url(path), timeout=self._timeout, ssl=self._ssl(), headers=self._headers(),
+            allow_redirects=False,
+        ) as response:
             response.raise_for_status()
+            if response.status != 200:
+                raise ValueError(f"Unexpected WoHome response status: {response.status}")
             return await response.json(content_type=None)
 
     async def _put_json(self, path: str, body: dict[str, Any]) -> dict[str, Any]:

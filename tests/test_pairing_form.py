@@ -4,7 +4,7 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
-from aiohttp import ClientError
+from aiohttp import ClientError, ServerFingerprintMismatch
 from homeassistant.config_entries import ConfigEntryState, SOURCE_ZEROCONF
 from homeassistant.data_entry_flow import AbortFlow
 import pytest
@@ -52,7 +52,8 @@ def test_discovery_confirmation_visible_without_translation():
     assert next(iter(form["data_schema"].schema.values())).config == {"value": "Test station"}
 
 
-def test_rediscovery_updates_address_and_reloads_existing_entry():
+@pytest.mark.parametrize("verified", [True, False])
+def test_rediscovery_updates_address_only_after_verifying_stored_pin(verified):
     entry = SimpleNamespace(
         entry_id="existing", source=SOURCE_ZEROCONF, state=ConfigEntryState.LOADED,
         update_listeners=[],
@@ -61,6 +62,7 @@ def test_rediscovery_updates_address_and_reloads_existing_entry():
     entries = Mock()
     entries.flow.async_progress_by_handler.return_value = []
     entries.async_entry_for_domain_unique_id.return_value = entry
+    entries.async_get_entry.return_value = entry
     entries.async_update_entry.return_value = True
     flow = WoHomeConfigFlow()
     flow.handler = "wohome"
@@ -71,9 +73,22 @@ def test_rediscovery_updates_address_and_reloads_existing_entry():
         properties={"id": "test-id", "model": "WOH4", "manufacturer": "WetterOnline"},
     )
 
-    with pytest.raises(AbortFlow) as exc:
-        asyncio.run(flow.async_step_zeroconf(discovery))
-
-    assert exc.value.reason == "already_configured"
-    entries.async_update_entry.assert_called_once_with(entry, data={**entry.data, "host": "192.0.2.2"})
-    entries.async_schedule_reload.assert_called_once_with(entry.entry_id)
+    api = SimpleNamespace(get_info=AsyncMock(return_value={"id": "test-id", "api_version": 2}))
+    if not verified:
+        api.get_info.side_effect = ServerFingerprintMismatch(b"expected", b"actual", discovery.host, discovery.port)
+    with patch("custom_components.wohome.config_flow.async_get_clientsession") as session, patch(
+        "custom_components.wohome.config_flow.WoHomeApi", return_value=api
+    ) as client:
+        if verified:
+            with pytest.raises(AbortFlow) as exc:
+                asyncio.run(flow.async_step_zeroconf(discovery))
+            assert exc.value.reason == "already_configured"
+            entries.async_update_entry.assert_called_once_with(entry, data={**entry.data, "host": "192.0.2.2"})
+            entries.async_schedule_reload.assert_called_once_with(entry.entry_id)
+        else:
+            result = asyncio.run(flow.async_step_zeroconf(discovery))
+            assert result["reason"] == "already_configured"
+            entries.async_update_entry.assert_not_called()
+            entries.async_schedule_reload.assert_not_called()
+        client.assert_called_once_with(session.return_value, discovery.host, discovery.port, fingerprint="test-pin")
+        api.get_info.assert_awaited_once()

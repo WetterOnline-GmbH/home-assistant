@@ -56,16 +56,35 @@ class WoHomeConfigFlow(ConfigFlow, domain=DOMAIN):
         if not device_id:
             return self.async_abort(reason="no_device_id")
 
-        await self.async_set_unique_id(device_id)
-        self._abort_if_unique_id_configured(
-            updates={
-                CONF_HOST: discovery_info.host,
-                CONF_PORT: discovery_info.port,
-            }
-        )
+        entry = await self.async_set_unique_id(device_id)
+        host = discovery_info.host
+        port = discovery_info.port or DEFAULT_PORT
+        if entry is not None:
+            previous_address = (entry.data.get(CONF_HOST), entry.data.get(CONF_PORT, DEFAULT_PORT))
+            updates = None
+            if (host, port) != previous_address:
+                fingerprint = entry.data.get("fingerprint")
+                if not fingerprint:
+                    return self.async_abort(reason="already_configured")
+                try:
+                    api = WoHomeApi(async_get_clientsession(self.hass), host, port, fingerprint=fingerprint)
+                    info = await api.get_info()
+                except (ClientError, TimeoutError, OSError, ValueError):
+                    return self.async_abort(reason="already_configured")
+                if (
+                    not isinstance(info, dict)
+                    or info.get("id") != device_id
+                    or info.get("api_version") != API_VERSION
+                    or self.hass.config_entries.async_get_entry(entry.entry_id) is not entry
+                    or entry.data.get("fingerprint") != fingerprint
+                    or (entry.data.get(CONF_HOST), entry.data.get(CONF_PORT, DEFAULT_PORT)) != previous_address
+                ):
+                    return self.async_abort(reason="already_configured")
+                updates = {CONF_HOST: host, CONF_PORT: port}
+            self._abort_if_unique_id_configured(updates=updates)
         self._discovered_values = {
-            CONF_HOST: discovery_info.host,
-            CONF_PORT: discovery_info.port or DEFAULT_PORT,
+            CONF_HOST: host,
+            CONF_PORT: port,
             CONF_NAME: _device_name(device_id),
         }
         self.context["title_placeholders"] = {
