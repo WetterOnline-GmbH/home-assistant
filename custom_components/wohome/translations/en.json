@@ -45,6 +45,7 @@
   },
   "exceptions": {
     "messages_unsupported": {"message": "Update the station app and reload the integration to show messages."},
+    "message_too_many_lines": {"message": "The message text may contain at most one line break."},
     "message_id_invalid": {"message": "Use 1–64 characters: A–Z, a–z, 0–9, period, underscore or hyphen. Start with a letter or digit, e.g. bins."},
     "message_replace_unsupported": {"message": "This station does not support replacing reminders yet."},
     "reminder_active": {"message": "A reminder is already active on this station."},
@@ -73,7 +74,7 @@
         },
         "text": {
           "name": "Message",
-          "description": "Up to 120 characters. Line breaks are supported."
+          "description": "Up to 120 characters and one line break."
         },
         "duration": {
           "name": "Display duration",
@@ -94,7 +95,7 @@
         },
         "text": {
           "name": "Message",
-          "description": "Up to 120 characters. Line breaks are supported."
+          "description": "Up to 120 characters and one line break."
         },
         "message_id": {
           "name": "Message ID",

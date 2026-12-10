@@ -288,6 +288,8 @@ def async_setup_services(hass: HomeAssistant) -> None:
     )
 
     async def show(call: ServiceCall, *, duration: int | None, message_id: str | None, replace: bool = False) -> None:
+        if len(call.data["text"].splitlines()) > 2:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="message_too_many_lines")
         api = await _async_message_api(hass, call, replace=replace)
         try:
             await api.show_message(

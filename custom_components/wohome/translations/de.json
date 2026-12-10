@@ -45,6 +45,7 @@
   },
   "exceptions": {
     "messages_unsupported": {"message": "Aktualisiere die Stations-App und lade die Integration neu, um Nachrichten anzuzeigen."},
+    "message_too_many_lines": {"message": "Der Nachrichtentext darf höchstens einen Zeilenumbruch enthalten."},
     "message_id_invalid": {"message": "1–64 Zeichen: A–Z, a–z, 0–9, Punkt, Unterstrich und Bindestrich. Beginne mit einem Buchstaben oder einer Ziffer, z. B. muell."},
     "message_replace_unsupported": {"message": "Diese Station unterstützt das Ersetzen von Erinnerungen noch nicht."},
     "reminder_active": {"message": "Auf dieser Station ist bereits eine Erinnerung aktiv."},
@@ -73,7 +74,7 @@
         },
         "text": {
           "name": "Nachricht",
-          "description": "Bis zu 120 Zeichen. Zeilenumbrüche sind möglich."
+          "description": "Bis zu 120 Zeichen und ein Zeilenumbruch."
         },
         "duration": {
           "name": "Anzeigedauer",
@@ -94,7 +95,7 @@
         },
         "text": {
           "name": "Nachricht",
-          "description": "Bis zu 120 Zeichen. Zeilenumbrüche sind möglich."
+          "description": "Bis zu 120 Zeichen und ein Zeilenumbruch."
         },
         "message_id": {
           "name": "Kennung",

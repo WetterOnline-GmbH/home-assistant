@@ -61,7 +61,7 @@ show_message:
           integration: wohome
     text:
       name: Message
-      description: Up to 120 characters. Line breaks are supported.
+      description: Up to 120 characters and one line break.
       required: true
       selector:
         text:
@@ -95,7 +95,7 @@ show_reminder:
           integration: wohome
     text:
       name: Message
-      description: Up to 120 characters. Line breaks are supported.
+      description: Up to 120 characters and one line break.
       required: true
       selector:
         text:

@@ -84,6 +84,17 @@ def test_invalid_message_id_gets_a_translatable_error(monkeypatch):
     api.show_message.assert_not_awaited()
 
 
+def test_message_rejects_more_than_one_line_break(monkeypatch):
+    _, api, handlers = message_handlers(monkeypatch)
+    call = SimpleNamespace(context=SimpleNamespace(user_id=None), data=services.SHOW_MESSAGE_SCHEMA({
+        "device_id": "station", "text": "First\nSecond\nThird",
+    }))
+    with pytest.raises(ServiceValidationError) as error:
+        asyncio.run(handlers["show_message"](call))
+    assert error.value.translation_key == "message_too_many_lines"
+    api.show_message.assert_not_awaited()
+
+
 def test_message_action_requires_station_control_permission(monkeypatch):
     hass, api, handlers = message_handlers(monkeypatch)
     user = Mock(is_active=True, is_admin=False)
