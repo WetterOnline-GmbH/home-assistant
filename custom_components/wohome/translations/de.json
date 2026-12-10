@@ -45,7 +45,8 @@
   },
   "exceptions": {
     "messages_unsupported": {"message": "Aktualisiere die Stations-App und lade die Integration neu, um Nachrichten anzuzeigen."},
-    "message_lifetime_invalid": {"message": "Gib für eine temporäre Nachricht die Anzeigedauer oder für eine dauerhafte Erinnerung die Kennung ein."},
+    "message_id_invalid": {"message": "1–64 Zeichen: A–Z, a–z, 0–9, Punkt, Unterstrich und Bindestrich. Beginne mit einem Buchstaben oder einer Ziffer, z. B. muell."},
+    "message_replace_unsupported": {"message": "Diese Station unterstützt das Ersetzen von Erinnerungen noch nicht."},
     "reminder_active": {"message": "Auf dieser Station ist bereits eine Erinnerung aktiv."},
     "message_failed": {"message": "Die Nachricht konnte nicht geändert werden. Prüfe Verbindung und Kopplung."},
     "unsupported_api": {"message": "Das Gerät verwendet eine nicht unterstützte API-Version."},
@@ -65,21 +66,18 @@
   "services": {
     "show_message": {
       "name": "Nachricht anzeigen",
-      "description": "Zeigt kurz eine Nachricht oder lässt eine Erinnerung bis zum Schließen stehen. Das Display bleibt unverändert.",
+      "description": "Zeigt eine kurze Nachricht, ohne das Display aufzuwecken.",
       "fields": {
         "device_id": {
           "name": "Station"
         },
         "text": {
-          "name": "Nachricht"
+          "name": "Nachricht",
+          "description": "Bis zu 120 Zeichen. Zeilenumbrüche sind möglich."
         },
         "duration": {
           "name": "Anzeigedauer",
-          "description": "Für eine Erinnerung ohne Zeitlimit leer lassen."
-        },
-        "message_id": {
-          "name": "Kennung",
-          "description": "Erforderlich für Erinnerungen ohne Anzeigedauer."
+          "description": "Wie lange die Nachricht angezeigt wird. Standard: 20 Sekunden."
         },
         "highlight": {
           "name": "Hervorheben",
@@ -87,15 +85,41 @@
         }
       }
     },
-    "clear_message": {
-      "name": "Nachricht entfernen",
+    "show_reminder": {
+      "name": "Erinnerung anzeigen",
+      "description": "Zeigt eine Erinnerung bis zum Schließen oder Entfernen. Weckt das Display nicht auf.",
+      "fields": {
+        "device_id": {
+          "name": "Station"
+        },
+        "text": {
+          "name": "Nachricht",
+          "description": "Bis zu 120 Zeichen. Zeilenumbrüche sind möglich."
+        },
+        "message_id": {
+          "name": "Kennung",
+          "description": "Verwende dieselbe Kennung zum Aktualisieren oder Entfernen. 1–64 Zeichen: A–Z, a–z, 0–9, Punkt, Unterstrich und Bindestrich. Beginne mit einem Buchstaben oder einer Ziffer, z. B. muell."
+        },
+        "highlight": {
+          "name": "Hervorheben",
+          "description": "Hebt die Nachricht mit einem farbigen Akzent hervor."
+        },
+        "replace": {
+          "name": "Aktive Erinnerung ersetzen",
+          "description": "Ersetzt die aktive Erinnerung auch bei einer anderen Kennung."
+        }
+      }
+    },
+    "clear_reminder": {
+      "name": "Erinnerung entfernen",
       "description": "Entfernt die Erinnerung mit der angegebenen Kennung.",
       "fields": {
         "device_id": {
           "name": "Station"
         },
         "message_id": {
-          "name": "Kennung"
+          "name": "Kennung",
+          "description": "Verwende dieselbe Kennung wie beim Anzeigen. 1–64 Zeichen: A–Z, a–z, 0–9, Punkt, Unterstrich und Bindestrich. Beginne mit einem Buchstaben oder einer Ziffer, z. B. muell."
         }
       }
     },

@@ -273,7 +273,7 @@ def test_station_actions_are_available_before_a_station_connects():
     assert asyncio.run(async_setup(hass, {}))
     hass.http.register_view.assert_called_once()
     assert {args.args[1] for args in hass.services.async_register.call_args_list} == {
-        "open_camera", "open_camera_on_target", "show_message", "clear_message",
+        "open_camera", "open_camera_on_target", "show_message", "show_reminder", "clear_reminder",
     }
     hass.config_entries.async_get_entry.assert_not_called()
 

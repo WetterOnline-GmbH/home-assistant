@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 from datetime import timedelta
 import logging
+import re
 from uuid import uuid4
 
 from aiohttp import ClientError, ClientResponseError
@@ -26,7 +27,9 @@ from .camera import CAMERA_WEBRTC_PATH, WoHomeCameraView
 SERVICE_OPEN_CAMERA = "open_camera"
 SERVICE_OPEN_CAMERA_ON_TARGET = "open_camera_on_target"
 SERVICE_SHOW_MESSAGE = "show_message"
-SERVICE_CLEAR_MESSAGE = "clear_message"
+SERVICE_SHOW_REMINDER = "show_reminder"
+SERVICE_CLEAR_REMINDER = "clear_reminder"
+DEFAULT_MESSAGE_DURATION = 20
 LOGGER = logging.getLogger(__name__)
 BUTTON_LABEL_SCHEMA = vol.All(cv.string, str.strip, vol.Length(min=1, max=40))
 CAMERA_BUTTON_FIELDS = (
@@ -43,18 +46,30 @@ CAMERA_FIELDS = {
 }
 OPEN_CAMERA_SCHEMA = vol.Schema({vol.Required("device_id"): cv.string, **CAMERA_FIELDS})
 OPEN_CAMERA_TARGET_SCHEMA = cv.make_entity_service_schema(CAMERA_FIELDS)
-MESSAGE_ID_SCHEMA = vol.All(cv.string, vol.Match(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z"))
-SHOW_MESSAGE_SCHEMA = vol.Schema({
+MESSAGE_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+MESSAGE_FIELDS = {
     vol.Required("device_id"): cv.string,
     vol.Required("text"): vol.All(cv.string, str.strip, vol.Length(min=1, max=120)),
-    vol.Optional("duration"): vol.Any(None, "", vol.All(cv.positive_int, vol.Range(min=5, max=120))),
-    vol.Optional("message_id"): vol.Any(None, "", MESSAGE_ID_SCHEMA),
     vol.Optional("highlight", default=False): cv.boolean,
+}
+SHOW_MESSAGE_SCHEMA = vol.Schema({
+    **MESSAGE_FIELDS,
+    vol.Optional("duration", default=DEFAULT_MESSAGE_DURATION): vol.All(cv.positive_int, vol.Range(min=5, max=120)),
 })
-CLEAR_MESSAGE_SCHEMA = vol.Schema({
+SHOW_REMINDER_SCHEMA = vol.Schema({
+    **MESSAGE_FIELDS,
+    vol.Required("message_id"): cv.string,
+    vol.Optional("replace", default=False): cv.boolean,
+})
+CLEAR_REMINDER_SCHEMA = vol.Schema({
     vol.Required("device_id"): cv.string,
-    vol.Required("message_id"): MESSAGE_ID_SCHEMA,
+    vol.Required("message_id"): cv.string,
 })
+
+
+def _validate_message_id(message_id: str) -> None:
+    if MESSAGE_ID_PATTERN.fullmatch(message_id) is None:
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="message_id_invalid")
 
 
 def _station_entry(hass: HomeAssistant, device_id: str):
@@ -72,7 +87,7 @@ def _station_entry(hass: HomeAssistant, device_id: str):
     return entries[0]
 
 
-async def _async_message_api(hass: HomeAssistant, call: ServiceCall) -> WoHomeApi:
+async def _async_message_api(hass: HomeAssistant, call: ServiceCall, *, replace: bool = False) -> WoHomeApi:
     entry = _station_entry(hass, call.data["device_id"])
     if user_id := call.context.user_id:
         user = await hass.auth.async_get_user(user_id)
@@ -87,6 +102,8 @@ async def _async_message_api(hass: HomeAssistant, call: ServiceCall) -> WoHomeAp
     runtime = entry.runtime_data
     if runtime.coordinator.info.get("messages") is not True:
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="messages_unsupported")
+    if replace and runtime.coordinator.info.get("message_replace") is not True:
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="message_replace_unsupported")
     return runtime.api
 
 
@@ -270,15 +287,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN, SERVICE_OPEN_CAMERA_ON_TARGET, open_camera_on_target, schema=OPEN_CAMERA_TARGET_SCHEMA
     )
 
-    async def show_message(call: ServiceCall) -> None:
-        duration = call.data.get("duration") or None
-        message_id = call.data.get("message_id") or None
-        if (duration is None) == (message_id is None):
-            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="message_lifetime_invalid")
-        api = await _async_message_api(hass, call)
+    async def show(call: ServiceCall, *, duration: int | None, message_id: str | None, replace: bool = False) -> None:
+        api = await _async_message_api(hass, call, replace=replace)
         try:
             await api.show_message(
-                call.data["text"], duration=duration, message_id=message_id, highlight=call.data["highlight"],
+                call.data["text"], duration=duration, message_id=message_id, highlight=call.data["highlight"], replace=replace,
             )
         except ClientResponseError as error:
             if error.status == 409:
@@ -287,7 +300,16 @@ def async_setup_services(hass: HomeAssistant) -> None:
         except (ClientError, OSError, TimeoutError, ValueError):
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="message_failed") from None
 
-    async def clear_message(call: ServiceCall) -> None:
+    async def show_message(call: ServiceCall) -> None:
+        await show(call, duration=call.data["duration"], message_id=None)
+
+    async def show_reminder(call: ServiceCall) -> None:
+        message_id = call.data["message_id"]
+        _validate_message_id(message_id)
+        await show(call, duration=None, message_id=message_id, replace=call.data["replace"])
+
+    async def clear_reminder(call: ServiceCall) -> None:
+        _validate_message_id(call.data["message_id"])
         api = await _async_message_api(hass, call)
         try:
             await api.clear_message(call.data["message_id"])
@@ -295,4 +317,5 @@ def async_setup_services(hass: HomeAssistant) -> None:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="message_failed") from None
 
     hass.services.async_register(DOMAIN, SERVICE_SHOW_MESSAGE, show_message, schema=SHOW_MESSAGE_SCHEMA)
-    hass.services.async_register(DOMAIN, SERVICE_CLEAR_MESSAGE, clear_message, schema=CLEAR_MESSAGE_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_SHOW_REMINDER, show_reminder, schema=SHOW_REMINDER_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_CLEAR_REMINDER, clear_reminder, schema=CLEAR_REMINDER_SCHEMA)

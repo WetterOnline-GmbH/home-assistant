@@ -51,7 +51,7 @@ open_camera:
         text:
 show_message:
   name: Show message
-  description: Show a timed message or keep a reminder until it is dismissed. Does not wake the display.
+  description: Show a temporary message without waking the display.
   fields:
     device_id:
       name: Station
@@ -61,31 +61,66 @@ show_message:
           integration: wohome
     text:
       name: Message
+      description: Up to 120 characters. Line breaks are supported.
       required: true
       selector:
         text:
+          multiline: true
     duration:
       name: Display duration
-      description: Leave blank for a reminder. Provide either a duration or a message ID.
+      description: How long the message stays visible. Defaults to 20 seconds.
+      default: 20
+      required: true
       selector:
         number:
           min: 5
           max: 120
           mode: box
           unit_of_measurement: s
+    highlight:
+      name: Highlight
+      default: false
+      required: true
+      selector:
+        boolean:
+show_reminder:
+  name: Show reminder
+  description: Keep a reminder until it is dismissed or removed. Does not wake the display.
+  fields:
+    device_id:
+      name: Station
+      required: true
+      selector:
+        device:
+          integration: wohome
+    text:
+      name: Message
+      description: Up to 120 characters. Line breaks are supported.
+      required: true
+      selector:
+        text:
+          multiline: true
     message_id:
       name: Message ID
-      description: Required for reminders without a display duration. Use the same ID to update or clear the reminder.
+      description: Use the same ID to update or remove this reminder. Use 1–64 characters (A–Z, a–z, 0–9, period, underscore or hyphen), starting with a letter or digit.
+      required: true
       selector:
         text:
     highlight:
       name: Highlight
-      required: true
       default: false
+      required: true
       selector:
         boolean:
-clear_message:
-  name: Clear message
+    replace:
+      name: Replace active reminder
+      description: Replace the active reminder even if it has a different ID.
+      default: false
+      required: true
+      selector:
+        boolean:
+clear_reminder:
+  name: Clear reminder
   description: Remove a reminder with the specified ID.
   fields:
     device_id:
@@ -96,6 +131,7 @@ clear_message:
           integration: wohome
     message_id:
       name: Message ID
+      description: Enter the same ID used to show the reminder.
       required: true
       selector:
         text:

@@ -45,7 +45,8 @@
   },
   "exceptions": {
     "messages_unsupported": {"message": "Update the station app and reload the integration to show messages."},
-    "message_lifetime_invalid": {"message": "Enter a display duration for a timed message or an ID for a reminder."},
+    "message_id_invalid": {"message": "Use 1–64 characters: A–Z, a–z, 0–9, period, underscore or hyphen. Start with a letter or digit, e.g. bins."},
+    "message_replace_unsupported": {"message": "This station does not support replacing reminders yet."},
     "reminder_active": {"message": "A reminder is already active on this station."},
     "message_failed": {"message": "Could not update the message. Check the station connection and pairing."},
     "unsupported_api": {"message": "The device uses an unsupported API version."},
@@ -65,21 +66,18 @@
   "services": {
     "show_message": {
       "name": "Show message",
-      "description": "Show a timed message or keep a reminder until it is dismissed. Does not wake the display.",
+      "description": "Show a temporary message without waking the display.",
       "fields": {
         "device_id": {
           "name": "Station"
         },
         "text": {
-          "name": "Message"
+          "name": "Message",
+          "description": "Up to 120 characters. Line breaks are supported."
         },
         "duration": {
           "name": "Display duration",
-          "description": "Leave blank for a reminder with no time limit."
-        },
-        "message_id": {
-          "name": "Message ID",
-          "description": "Required for reminders without a display duration."
+          "description": "How long the message stays visible. Defaults to 20 seconds."
         },
         "highlight": {
           "name": "Highlight",
@@ -87,15 +85,41 @@
         }
       }
     },
-    "clear_message": {
-      "name": "Clear message",
+    "show_reminder": {
+      "name": "Show reminder",
+      "description": "Keep a reminder until it is dismissed or removed. Does not wake the display.",
+      "fields": {
+        "device_id": {
+          "name": "Station"
+        },
+        "text": {
+          "name": "Message",
+          "description": "Up to 120 characters. Line breaks are supported."
+        },
+        "message_id": {
+          "name": "Message ID",
+          "description": "Use the same ID to update or remove this reminder. Use 1–64 characters: A–Z, a–z, 0–9, period, underscore or hyphen. Start with a letter or digit, e.g. bins."
+        },
+        "highlight": {
+          "name": "Highlight",
+          "description": "Draw attention to the message with a colored accent."
+        },
+        "replace": {
+          "name": "Replace active reminder",
+          "description": "Replace the active reminder even if it has a different ID."
+        }
+      }
+    },
+    "clear_reminder": {
+      "name": "Clear reminder",
       "description": "Remove a reminder with the specified ID.",
       "fields": {
         "device_id": {
           "name": "Station"
         },
         "message_id": {
-          "name": "Message ID"
+          "name": "Message ID",
+          "description": "Enter the same ID used to show the reminder. Use 1–64 characters: A–Z, a–z, 0–9, period, underscore or hyphen. Start with a letter or digit, e.g. bins."
         }
       }
     },

@@ -103,6 +103,7 @@ class WoHomeApi:
 
     async def show_message(
         self, text: str, *, duration: int | None, message_id: str | None, highlight: bool = False,
+        replace: bool = False,
     ) -> None:
         body: dict[str, str | int | bool] = {"text": text}
         if duration is not None:
@@ -111,6 +112,8 @@ class WoHomeApi:
             body["id"] = message_id
         if highlight:
             body["highlight"] = True
+        if replace:
+            body["replace"] = True
         await self._put_json("/message", body)
 
     async def clear_message(self, message_id: str) -> None:
